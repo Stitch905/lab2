@@ -1,3 +1,5 @@
+DROP TABLE IF EXISTS Free_electrified_tracks;
+
 -- 1. Вывести информацию обо всех депо, имеющих свободные электрифицированные пути.
 SELECT DISTINCT d.*
 FROM Depo d
@@ -70,7 +72,10 @@ AND NOT EXISTS (
     SELECT 1
     FROM Free_electrified_tracks f
     WHERE f.depo_id = d.depo_id
-      AND f.track_number IS NOT DISTINCT FROM t.track_number
+      AND (
+          f.track_number = t.track_number
+          OR (f.track_number IS NULL AND t.track_number IS NULL)
+      )
 );
 
 -- 5. В созданной таблице поменять местами количества парковочных и ремонтных мест во всех депо.
