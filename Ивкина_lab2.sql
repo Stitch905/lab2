@@ -65,6 +65,12 @@ WHERE NOT EXISTS (
     FROM Tracks tr
     WHERE tr.depo_id = d.depo_id
       AND tr.purpose = 'Repair'
+)
+AND NOT EXISTS (
+    SELECT 1
+    FROM Free_electrified_tracks f
+    WHERE f.depo_id = d.depo_id
+      AND f.track_number IS NOT DISTINCT FROM t.track_number
 );
 
 -- 5. В созданной таблице поменять местами количества парковочных и ремонтных мест во всех депо.
