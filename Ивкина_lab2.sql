@@ -14,7 +14,38 @@ WHERE d.name LIKE '%Краснопресненское%'
   AND t.track_length > 100;
 
 -- 3. Создать таблицу, содержащую данные 1 запроса с указанием информации о путях в этих депо.
-CREATE TABLE Free_electrified_tracks AS
+SELECT
+    d.depo_id,
+    d.name,
+    d.parking_spots,
+    d.repair_spots,
+    d.adres,
+    d.contact_phone,
+    t.track_number,
+    t.purpose,
+    t.track_length,
+    t.is_free,
+    t.is_electrified
+INTO Free_electrified_tracks
+FROM Depo d
+JOIN Tracks t ON t.depo_id = d.depo_id
+WHERE t.is_free = TRUE
+  AND t.is_electrified = TRUE;
+
+-- 4. Добавить в созданную таблицу депо, в которых нет ни одного пути для ремонта трамваев.
+INSERT INTO Free_electrified_tracks (
+    depo_id,
+    name,
+    parking_spots,
+    repair_spots,
+    adres,
+    contact_phone,
+    track_number,
+    purpose,
+    track_length,
+    is_free,
+    is_electrified
+)
 SELECT
     d.depo_id,
     d.name,
@@ -28,27 +59,12 @@ SELECT
     t.is_free,
     t.is_electrified
 FROM Depo d
-JOIN Tracks t ON t.depo_id = d.depo_id
-WHERE t.is_free = TRUE
-  AND t.is_electrified = TRUE;
-
--- 4. Добавить в созданную таблицу депо, в которых нет ни одного пути для ремонта трамваев.
-INSERT INTO Free_electrified_tracks (
-    depo_id, name, parking_spots, repair_spots, adres, contact_phone
-)
-SELECT
-    d.depo_id,
-    d.name,
-    d.parking_spots,
-    d.repair_spots,
-    d.adres,
-    d.contact_phone
-FROM Depo d
+LEFT JOIN Tracks t ON t.depo_id = d.depo_id
 WHERE NOT EXISTS (
     SELECT 1
-    FROM Tracks t
-    WHERE t.depo_id = d.depo_id
-      AND t.purpose = 'Repair'
+    FROM Tracks tr
+    WHERE tr.depo_id = d.depo_id
+      AND tr.purpose = 'Repair'
 );
 
 -- 5. В созданной таблице поменять местами количества парковочных и ремонтных мест во всех депо.
