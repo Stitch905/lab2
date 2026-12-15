@@ -1,5 +1,3 @@
-DROP TABLE IF EXISTS Free_electrified_tracks;
-
 -- 1. Вывести информацию обо всех депо, имеющих свободные электрифицированные пути.
 SELECT DISTINCT d.*
 FROM Depo d
